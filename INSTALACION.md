@@ -1,0 +1,53 @@
+# Instalar y probar la app en Windows
+
+## 1. Ejecutar el instalador
+
+Haz doble clic en **INSTALAR.cmd**, en esta carpeta. No pide permisos de administrador.
+
+- Instala el JDK 17 y el SDK de Android en tu carpeta de usuario (`%LOCALAPPDATA%`).
+- Compila la app.
+- Si el celular está conectado, instala la app en él.
+
+Si Windows muestra "Windows protegió su PC", pulsa **Más información** y **Ejecutar de todas formas**.
+
+Instalar el SDK implica aceptar su licencia: https://developer.android.com/studio/terms
+
+Si algo falla, manda una captura. Puedes ejecutar el instalador las veces que quieras: solo descarga lo que falte.
+
+## 2. Preparar el celular (Android 12 o superior para usar la voz)
+
+1. Ajustes > Acerca del teléfono > toca 7 veces **Número de compilación**.
+2. En Opciones de desarrollador, activa **Depuración por USB**.
+3. Conecta el cable y acepta el aviso que sale en el celular.
+4. **Solo en Xiaomi, Redmi y POCO:** en Ajustes > Ajustes adicionales > Opciones de desarrollador, activa también **Instalar vía USB**. Puede pedir tu cuenta Xiaomi y una SIM.
+5. Deja el celular desbloqueado y haz doble clic otra vez en **INSTALAR.cmd**.
+6. Si sale un aviso en el celular, pulsa **Instalar** enseguida: se cancela solo en unos segundos.
+
+En el celular aparece la app **Asistente de voz**.
+
+## Sin cable
+
+Pasa este archivo al celular, ábrelo allí y acepta instalar apps de origen desconocido: `app\build\outputs\apk\debug\app-debug.apk`
+
+## Permisos dentro de la app
+
+Abre **Asistente de voz** y toca cada botón una vez:
+
+1. **Escuchar mientras uso otras apps:** enciende la escucha. Acepta el micrófono y las notificaciones.
+2. **Permitir adelantar y retroceder:** activa "Asistente de voz" en la lista. Android lo llama "acceso a notificaciones", pero la app no lee ninguna.
+3. **Permitir omitir anuncios:** entra en "Apps descargadas" (o "Servicios instalados") y activa "Asistente de voz". Con esto los anuncios se omiten solos; se apaga con el interruptor **Omitir anuncios sin decir nada**.
+4. **Poner el botón en el panel superior:** acepta el aviso para encender y apagar la escucha desde arriba.
+5. **Evitar que el celular cierre la app:** en Xiaomi, activa **Inicio automático** y elige **Sin restricciones** en el ahorro de batería.
+
+Si Android dice "Configuración restringida" en el paso 2 o el 3, abre Ajustes > Apps > Asistente de voz, toca los tres puntos de arriba y elige **Permitir configuración restringida**.
+
+## Encender y apagar por voz
+
+- **Encender:** di "Ok Google, abre Modo escucha". Apagada, la app no puede oírte, así que lo hace el asistente de Google. También sirve tocar el ícono **Modo escucha**.
+- **Apagar:** di "apaga el asistente".
+
+## Actualizar sin cable
+
+1. En el PC, haz doble clic en **PUBLICAR.cmd**. Sube el código a GitHub y publica la versión, preguntando antes de cada paso.
+2. La primera vez, abre después **INSTALAR.cmd** con el celular conectado, para que la app sepa dónde buscar.
+3. Desde entonces la app avisa cuando hay una versión nueva. Ábrela y toca **Hay una versión nueva: actualizar**.

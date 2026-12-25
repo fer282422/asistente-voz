@@ -1,0 +1,16 @@
+.gradle/
+.kotlin/
+.idea/
+build/
+local.properties
+*.iml
+*.jks
+*.keystore
+.env
+
+# Notas internas del proyecto: no se publican.
+CLAUDE.md
+AGENTS.md
+POR_HACER.md
+PROGRESO.md
+COPIAR-LLAVE.cmd

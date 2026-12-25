@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:id="@+id/texto_oido"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:textAppearance="@android:style/TextAppearance.Material.Headline" />
+
+        <TextView
+            android:id="@+id/texto_estado"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:text="@string/listo"
+            android:textAppearance="@android:style/TextAppearance.Material.Body1" />
+
+        <Button
+            android:id="@+id/boton_actualizar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/actualizar"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/boton_escuchar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:minWidth="200dp"
+            android:minHeight="64dp"
+            android:text="@string/escuchar" />
+
+        <Switch
+            android:id="@+id/interruptor_segundo_plano"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:minHeight="48dp"
+            android:text="@string/segundo_plano" />
+
+        <Switch
+            android:id="@+id/interruptor_omitir_solo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/omitir_solo" />
+
+        <Button
+            android:id="@+id/boton_permiso_mover"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/permiso_mover" />
+
+        <Button
+            android:id="@+id/boton_permiso_anuncios"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/permiso_anuncios" />
+
+        <Button
+            android:id="@+id/boton_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/poner_boton_panel" />
+
+        <Button
+            android:id="@+id/boton_bateria"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/permiso_bateria" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/ayuda"
+            android:textAppearance="@android:style/TextAppearance.Material.Body1" />
+
+        <TextView
+            android:id="@+id/texto_modo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textAppearance="@android:style/TextAppearance.Material.Caption" />
+
+    </LinearLayout>
+</ScrollView>
