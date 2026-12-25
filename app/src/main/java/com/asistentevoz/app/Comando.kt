@@ -11,6 +11,21 @@ sealed interface Comando {
     /** Una palabra suelta, como "skip", que también puede haber dicho el video. */
     data object OmitirSiHayBoton : Comando
     data object AbrirYoutubeMusic : Comando
+
+    /** [nombre] es lo que se dijo; puede no ser ninguna app. */
+    data class AbrirApp(val nombre: String) : Comando
+    data object Siguiente : Comando
+    data object Anterior : Comando
+    data object MeGusta : Comando
+    data class Sonido(val encendido: Boolean) : Comando
+
+    /** 1 es la velocidad normal. */
+    data class PonerVelocidad(val veces: Float) : Comando
+    data class CambiarVelocidad(val masRapido: Boolean) : Comando
+
+    /** Pausa lo que suene cuando pase ese tiempo. */
+    data class Temporizador(val segundos: Int) : Comando
+    data object CancelarTemporizador : Comando
     data object Apagar : Comando
 
     /** Enciende o apaga que los anuncios se omitan sin pedirlo. */
@@ -22,6 +37,10 @@ sealed interface Comando {
     /** Deja el volumen en ese porcentaje. */
     data class PonerVolumen(val porcentaje: Int) : Comando
 
+    /** Igual que [CambiarVolumen], con el brillo de la pantalla. */
+    data class CambiarBrillo(val puntos: Int) : Comando
+    data class PonerBrillo(val porcentaje: Int) : Comando
+
     /** Adelanta si es positivo y retrocede si es negativo. */
     data class Mover(val segundos: Int) : Comando
 
@@ -30,13 +49,19 @@ sealed interface Comando {
             "pausa", "play", "sube el volumen", "baja el volumen", "adelanta", "retrocede",
             "adelanta 10 segundos", "retrocede 10 segundos", "salta el anuncio", "abre YouTube Music",
             "sube 10 por ciento", "baja 10 por ciento", "volumen al máximo", "volumen al mínimo",
-            "skip", "salta", "omite", "apaga el asistente", "activa el salto automático",
-            "desactiva el salto automático",
+            "skip", "salta", "omite", "apaga el asistente", "apaga Aura María", "activa el salto automático",
+            "desactiva el salto automático", "siguiente canción", "canción anterior", "siguiente video",
+            "silencia", "activa el sonido", "sube el brillo", "baja el brillo", "velocidad normal", "velocidad 1.5",
+            "más rápido", "más lento", "temporizador de 30 minutos", "cancela el temporizador", "pon me gusta",
+            "abre WhatsApp", "abre Spotify",
         )
 
-        /** El volumen nunca baja de aquí por voz, para no quedarse en silencio. */
-        const val VOLUMEN_MINIMO = 10
+        /** El volumen y el brillo no bajan de aquí por voz, para no quedarse sin oír o sin ver. */
+        const val MINIMO = 10
         private const val VOLUMEN_POR_DEFECTO = 12
+        private const val BRILLO_POR_DEFECTO = 20
+        private const val TEMPORIZADOR_POR_DEFECTO = 30 * 60
+        private const val TEMPORIZADOR_MAXIMO = 12 * 60 * 60
 
         private const val SEGUNDOS_POR_DEFECTO = 10
 
@@ -51,7 +76,7 @@ sealed interface Comando {
             """\b(?:(activa|activar|enciende|encender|prende|prender)|desactiva|desactivar|apaga|apagar) (?:el )?salto automatico\b"""
         )
         private val APAGAR = Regex(
-            """\b(apaga|apagar|desactiva|desactivar) (el asistente|asistente|la escucha)\b"""
+            """\b(apaga|apagar|desactiva|desactivar) (el asistente|asistente|la escucha|l?aura( maria)?)\b"""
         )
         // El reconocedor a veces escribe "you tube" o "música" en lugar de "music".
         private val YOUTUBE_MUSIC = Regex(
@@ -62,12 +87,44 @@ sealed interface Comando {
         // Estas palabras tienen otros usos, así que necesitan un tiempo detrás.
         private val ADELANTAR_CON_TIEMPO = Regex("""\b(salta|saltar|saltate)\b""")
         private val RETROCEDER_CON_TIEMPO = Regex("""\b(regresa|regresar|devuelve|devolver)\b""")
-        // Grupos: 1 subir, 2 bajar, 3 "volumen", 4 el resto de la frase.
-        private val VOLUMEN = Regex(
-            """\b(?:(sube|subir|subele|subelo|aumenta|aumentar)|(baja|bajar|bajale|bajalo|disminuye|disminuir))\b""" +
-                """(?: un poco)?( (?:el |al )?volumen\b)?(.*)"""
+        private val CANCELAR_TEMPORIZADOR = Regex("""\b(cancela|cancelar|quita|quitar|apaga|apagar) (el )?temporizador\b""")
+        private val TEMPORIZADOR = Regex("""\btemporizador\b""")
+        private val APAGAR_EN = Regex("""\b(apaga|apagar|para|parar|quita|quitar) (todo|la musica|el video) (en|dentro de)\b""")
+        private val SIN_SONIDO = Regex("""\b(silencia|silenciar|silencialo|mute|mutea|mutear|quita(r)? el sonido)\b""")
+        private val CON_SONIDO = Regex(
+            """\b(quita(r)? el silencio|(activa|activar|pon|poner|devuelve|devolver) el sonido|desmutea|desmutear|unmute)\b"""
         )
-        private val VOLUMEN_SIN_VERBO = Regex("""\bvolumen\b(.*)""")
+        // Sin "dale like" ni "dale me gusta": los videos lo dicen a cada rato.
+        private val ME_GUSTA = Regex("""\b(pon|ponle|ponlo) (un )?(me gusta|like)\b""")
+
+        private const val PISTA = "(?:cancion|video|tema|pista|short)"
+        private const val PASAR = "(?:pon|ponme|pasa|salta|cambia|regresa|vuelve)(?: a)? (?:la |el |al )?"
+        // Grupo 1: la palabra de delante. "En el siguiente video..." es algo que dicen los videos.
+        private val SIGUIENTE = Regex("""(?:^|\b(\w+) )siguiente $PISTA\b""")
+        private val ANTERIOR = Regex("""(?:^|\b(\w+) )(?:$PISTA anterior|anterior $PISTA)\b""")
+        private val PASAR_SIGUIENTE = Regex("""\b${PASAR}siguiente\b|\bcambia de $PISTA\b|^siguiente$""")
+        private val PASAR_ANTERIOR = Regex("""\b$PASAR(?:$PISTA )?anterior\b|^anterior$""")
+        private val ARTICULOS = setOf("el", "la", "del", "al", "un", "una", "este", "esta", "mi", "tu", "su")
+
+        // Grupos: 1 una palabra, 2 las unidades, 3 los decimales. "1.5" llega como "1 5".
+        private val VELOCIDAD = Regex(
+            """\bvelocidad (?:a |al |en |de |por |x )*(?:(normal|doble|media)|(\d|cero|uno|una|dos)""" +
+                """(?:(?: punto| coma| y)? (\d{1,2}|cinco|veinticinco|cincuenta|setenta y cinco|medio|media))?)\b"""
+        )
+        private val DOBLE_VELOCIDAD = Regex("""\bdoble velocidad\b""")
+        private val MAS_RAPIDO = Regex("""\b(sube|aumenta) la velocidad\b|\b(pon|ponlo) mas rapido\b|^mas rapido$""")
+        private val MAS_LENTO = Regex("""\b(baja|disminuye) la velocidad\b|\b(pon|ponlo) mas (lento|despacio)\b|^mas (lento|despacio)$""")
+
+        private val ABRIR = Regex(
+            """\b(?:abre|abreme|abrir|abra) (?:(?:el|la) )?(?:(?:app|aplicacion) (?:de )?)?(\w+(?: \w+){0,3})$"""
+        )
+        // Grupos: 1 subir, 2 bajar, 3 "volumen" o "brillo", 4 el resto de la frase.
+        private val NIVEL = Regex(
+            """\b(?:(sube|subir|subele|subelo|aumenta|aumentar)|(baja|bajar|bajale|bajalo|disminuye|disminuir))\b""" +
+                """(?: un poco)?( (?:el |al )?(?:volumen|brillo)\b)?(.*)"""
+        )
+        private val BRILLO = Regex("""\bbrillo\b""")
+        private val NIVEL_SIN_VERBO = Regex("""\b(?:volumen|brillo)\b(.*)""")
         // Grupos: 1 "al" (dejarlo en ese nivel), 2 máximo o mínimo, 3 y 4 el número, 5 "por ciento".
         private val CANTIDAD = Regex(
             """^ (?:como )?(al |a |hasta el |hasta )?(?:en |un |el |como )*""" +
@@ -96,9 +153,16 @@ sealed interface Comando {
                 ANUNCIO in oido -> OmitirAnuncio
                 YOUTUBE_MUSIC in oido -> AbrirYoutubeMusic
                 APAGAR in oido -> Apagar
-                else -> volumen(oido) ?: mover(oido) ?: when {
+                CANCELAR_TEMPORIZADOR in oido -> CancelarTemporizador
+                CON_SONIDO in oido -> Sonido(true)
+                SIN_SONIDO in oido -> Sonido(false)
+                ME_GUSTA in oido -> MeGusta
+                PASAR_SIGUIENTE in oido || sinArticulo(SIGUIENTE, oido) -> Siguiente
+                PASAR_ANTERIOR in oido || sinArticulo(ANTERIOR, oido) -> Anterior
+                else -> temporizador(oido) ?: velocidad(oido) ?: nivel(oido) ?: mover(oido) ?: when {
                     ANUNCIO_SUELTO in oido -> OmitirSiHayBoton
                     PAUSA in oido -> Pausar
+                    ABRIR in oido -> AbrirApp(ABRIR.find(oido)!!.groupValues[1])
                     PLAY in oido -> Reanudar
                     else -> null
                 }
@@ -118,7 +182,11 @@ sealed interface Comando {
                     ultima.startsWith("minuto") -> 700L // puede seguir "y medio"
                     else -> 1500L
                 }
-                is CambiarVolumen, is PonerVolumen ->
+                is Temporizador -> if (ultima.startsWith("minuto") || ultima.startsWith("hora")) 700L else 1500L
+                is PonerVelocidad -> if (ultima in VELOCIDADES) 0L else 900L
+                is AbrirApp -> 900L // el nombre puede tener más palabras
+                Siguiente, Anterior -> if (" " in simplificar(texto)) 0L else 1000L
+                is CambiarVolumen, is PonerVolumen, is CambiarBrillo, is PonerBrillo ->
                     if (ultima.endsWith("ciento") || ultima in EXTREMOS) 0L else 700L
                 OmitirSiHayBoton -> if (ultima.startsWith("salta")) 1000L else 500L
                 else -> 0L
@@ -127,17 +195,68 @@ sealed interface Comando {
 
         private val EXTREMOS = setOf("maximo", "tope", "minimo")
 
-        private fun volumen(oido: String): Comando? {
-            val conVerbo = VOLUMEN.find(oido)
-            if (conVerbo == null) {
-                val resto = VOLUMEN_SIN_VERBO.find(oido)?.groupValues?.get(1) ?: return null
-                return cantidad(resto, exigirPorCiento = true)?.let { PonerVolumen(it.first) }
+        private val VELOCIDADES = setOf("normal", "doble", "velocidad")
+
+        private fun sinArticulo(frase: Regex, oido: String) =
+            frase.findAll(oido).any { it.groupValues[1] !in ARTICULOS }
+
+        private fun temporizador(oido: String): Comando? {
+            val conNombre = TEMPORIZADOR.find(oido)
+            val frase = conNombre ?: APAGAR_EN.find(oido) ?: return null
+            val dicho = segundos(oido, frase)
+                ?: return if (conNombre != null) Temporizador(TEMPORIZADOR_POR_DEFECTO) else null
+            // "Temporizador de 30" son minutos.
+            val conUnidad = UNIDAD.containsMatchIn(oido.substring(frase.range.last + 1))
+            return Temporizador((if (conUnidad) dicho else dicho * 60).coerceAtMost(TEMPORIZADOR_MAXIMO))
+        }
+
+        private val UNIDAD = Regex("""\b(segundos?|minutos?|min|horas?)\b""")
+
+        private fun velocidad(oido: String): Comando? {
+            if (MAS_RAPIDO in oido) return CambiarVelocidad(masRapido = true)
+            if (MAS_LENTO in oido) return CambiarVelocidad(masRapido = false)
+            if (DOBLE_VELOCIDAD in oido) return PonerVelocidad(2f)
+            val (palabra, unidades, decimales) = VELOCIDAD.find(oido)?.destructured ?: return null
+            val veces = when (palabra) {
+                "normal" -> 1f
+                "doble" -> 2f
+                "media" -> 0.5f
+                else -> {
+                    val decimal = when (decimales) {
+                        "" -> "0"
+                        "medio", "media", "cinco" -> "5"
+                        "veinticinco" -> "25"
+                        "cincuenta" -> "50"
+                        "setenta y cinco" -> "75"
+                        else -> decimales
+                    }
+                    val entero = unidades.toIntOrNull() ?: NUMEROS[unidades] ?: 0
+                    "$entero.$decimal".toFloat()
+                }
             }
-            val (subir, _, volumen, resto) = conVerbo.destructured
-            // Sin la palabra "volumen" hace falta el "por ciento": "sube 10 escalones" no es una orden.
-            val (puntos, fijo) = cantidad(resto, exigirPorCiento = volumen.isEmpty())
-                ?: return if (volumen.isEmpty()) null else CambiarVolumen(conSigno(VOLUMEN_POR_DEFECTO, subir))
-            return if (fijo) PonerVolumen(puntos) else CambiarVolumen(conSigno(puntos, subir))
+            return if (veces in VELOCIDAD_MINIMA..VELOCIDAD_MAXIMA) PonerVelocidad(veces) else null
+        }
+
+        const val VELOCIDAD_MINIMA = 0.25f
+        const val VELOCIDAD_MAXIMA = 2f
+
+        /** Volumen o brillo: se dicen igual y solo cambia el nombre. Sin nombre, es el volumen. */
+        private fun nivel(oido: String): Comando? {
+            val brillo = BRILLO in oido
+            fun poner(valor: Int) = if (brillo) PonerBrillo(valor) else PonerVolumen(valor)
+            fun cambiar(puntos: Int) = if (brillo) CambiarBrillo(puntos) else CambiarVolumen(puntos)
+
+            val conVerbo = NIVEL.find(oido)
+            if (conVerbo == null) {
+                val resto = NIVEL_SIN_VERBO.find(oido)?.groupValues?.get(1) ?: return null
+                return cantidad(resto, exigirPorCiento = true)?.let { poner(it.first) }
+            }
+            val (subir, _, nombre, resto) = conVerbo.destructured
+            // Sin la palabra "volumen" o "brillo" hace falta el "por ciento": "sube 10 escalones" no es una orden.
+            val (puntos, fijo) = cantidad(resto, exigirPorCiento = nombre.isEmpty())
+                ?: return if (nombre.isEmpty()) null
+                else cambiar(conSigno(if (brillo) BRILLO_POR_DEFECTO else VOLUMEN_POR_DEFECTO, subir))
+            return if (fijo) poner(puntos) else cambiar(conSigno(puntos, subir))
         }
 
         private fun conSigno(puntos: Int, subir: String) = if (subir.isEmpty()) -puntos else puntos
@@ -145,7 +264,7 @@ sealed interface Comando {
         /** El porcentaje dicho, y si es el nivel final ("al 50") o lo que hay que mover ("50"). */
         private fun cantidad(resto: String, exigirPorCiento: Boolean): Pair<Int, Boolean>? {
             val (al, extremo, numero, unidades, porCiento) = CANTIDAD.find(resto)?.destructured ?: return null
-            if (extremo.isNotEmpty()) return (if (extremo == "minimo") VOLUMEN_MINIMO else 100) to true
+            if (extremo.isNotEmpty()) return (if (extremo == "minimo") MINIMO else 100) to true
             if (exigirPorCiento && porCiento.isEmpty()) return null
             val valor = (numero.toIntOrNull() ?: NUMEROS[numero] ?: return null) + (NUMEROS[unidades] ?: 0)
             return if (valor == 0 && al.isEmpty()) null else valor.coerceAtMost(100) to al.isNotEmpty()
@@ -165,16 +284,21 @@ sealed interface Comando {
         private fun segundos(oido: String, verbo: MatchResult): Int? {
             var total = 0
             var numero = 0
-            var huboMinuto = false
+            var mitad = 0 // lo que vale "y medio" o "y media" según la unidad de antes
             for (palabra in oido.substring(verbo.range.last + 1).trim().split(" ")) {
                 val valor = palabra.toIntOrNull() ?: NUMEROS[palabra]
                 when {
                     valor != null -> numero = (numero + valor).coerceAtMost(MAXIMO)
-                    palabra == "medio" || palabra == "media" -> if (huboMinuto) total += 30 else numero = -1
+                    palabra == "medio" || palabra == "media" -> if (mitad > 0) total += mitad else numero = -1
+                    palabra.startsWith("hora") -> {
+                        total += if (numero == -1) 1800 else numero.coerceAtMost(24) * 3600
+                        numero = 0
+                        mitad = 1800
+                    }
                     palabra.startsWith("minuto") || palabra == "min" -> {
                         total += if (numero == -1) 30 else numero * 60
                         numero = 0
-                        huboMinuto = true
+                        mitad = 30
                     }
                     palabra.startsWith("segundo") || palabra == "seg" || palabra == "s" -> {
                         total += numero.coerceAtLeast(0)
@@ -188,7 +312,7 @@ sealed interface Comando {
         private const val MAXIMO = 36_000
 
         /** Minúsculas, sin tildes ni signos y con un solo espacio entre palabras. */
-        private fun simplificar(texto: String): String =
+        internal fun simplificar(texto: String): String =
             Normalizer.normalize(texto.lowercase(), Normalizer.Form.NFD)
                 .replace(Regex("""\p{Mn}+"""), "")
                 .replace("%", " por ciento ")

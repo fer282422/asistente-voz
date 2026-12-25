@@ -104,7 +104,7 @@ function Instalar-EnCelular {
         $salida = (& $adb -s $celular install -r $apk 2>&1 | ForEach-Object { "$_" }) -join "`n"
         if ($LASTEXITCODE -ne 0) { throw (Explicar-Fallo $salida $apk) }
     }
-    Write-Host "`nLa app ya está en tu celular: Asistente de voz" -ForegroundColor Green
+    Write-Host "`nLa app ya está en tu celular: Aura María" -ForegroundColor Green
 }
 
 function Explicar-Fallo($salida, $apk) {
@@ -121,7 +121,7 @@ $sinCable
 "@
     }
     if ($salida -match 'INSTALL_FAILED_UPDATE_INCOMPATIBLE') {
-        return 'En el celular hay otra copia de la app, compilada en otro equipo. Desinstala "Asistente de voz" y ejecuta otra vez este instalador.'
+        return 'En el celular hay otra copia de la app, compilada en otro equipo. Desinstala "Aura María" y ejecuta otra vez este instalador.'
     }
     if ($salida -match 'INSTALL_FAILED_INSUFFICIENT_STORAGE') {
         return 'El celular no tiene espacio suficiente. Libera un poco y ejecuta otra vez este instalador.'

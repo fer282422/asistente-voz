@@ -23,7 +23,7 @@ Si algo falla, manda una captura. Puedes ejecutar el instalador las veces que qu
 5. Deja el celular desbloqueado y haz doble clic otra vez en **INSTALAR.cmd**.
 6. Si sale un aviso en el celular, pulsa **Instalar** enseguida: se cancela solo en unos segundos.
 
-En el celular aparece la app **Asistente de voz**.
+En el celular aparece la app **Aura María**.
 
 ## Sin cable
 
@@ -31,20 +31,21 @@ Pasa este archivo al celular, ábrelo allí y acepta instalar apps de origen des
 
 ## Permisos dentro de la app
 
-Abre **Asistente de voz** y toca cada botón una vez:
+Abre **Aura María** y toca cada botón una vez:
 
 1. **Escuchar mientras uso otras apps:** enciende la escucha. Acepta el micrófono y las notificaciones.
-2. **Permitir adelantar y retroceder:** activa "Asistente de voz" en la lista. Android lo llama "acceso a notificaciones", pero la app no lee ninguna.
-3. **Permitir omitir anuncios:** entra en "Apps descargadas" (o "Servicios instalados") y activa "Asistente de voz". Con esto los anuncios se omiten solos; se apaga con el interruptor **Omitir anuncios sin decir nada**.
-4. **Poner el botón en el panel superior:** acepta el aviso para encender y apagar la escucha desde arriba.
-5. **Evitar que el celular cierre la app:** en Xiaomi, activa **Inicio automático** y elige **Sin restricciones** en el ahorro de batería.
+2. **Permitir adelantar y retroceder:** activa "Aura María" en la lista. Android lo llama "acceso a notificaciones", pero la app no lee ninguna.
+3. **Permitir omitir anuncios:** entra en "Apps descargadas" (o "Servicios instalados") y activa "Aura María". Con esto los anuncios se omiten solos; se apaga con el interruptor **Omitir anuncios sin decir nada**.
+4. **Permitir cambiar el brillo:** activa "Permitir modificar los ajustes del sistema". Solo hace falta para las órdenes de brillo.
+5. **Poner el botón en el panel superior:** acepta el aviso para encender y apagar la escucha desde arriba.
+6. **Evitar que el celular cierre la app:** en Xiaomi, activa **Inicio automático** y elige **Sin restricciones** en el ahorro de batería.
 
-Si Android dice "Configuración restringida" en el paso 2 o el 3, abre Ajustes > Apps > Asistente de voz, toca los tres puntos de arriba y elige **Permitir configuración restringida**.
+Si Android dice "Configuración restringida" en el paso 2 o el 3, abre Ajustes > Apps > Aura María, toca los tres puntos de arriba y elige **Permitir configuración restringida**.
 
 ## Encender y apagar por voz
 
 - **Encender:** di "Ok Google, abre Modo escucha". Apagada, la app no puede oírte, así que lo hace el asistente de Google. También sirve tocar el ícono **Modo escucha**.
-- **Apagar:** di "apaga el asistente".
+- **Apagar:** di "apaga Aura María" o "apaga el asistente".
 
 ## Actualizar sin cable
 

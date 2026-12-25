@@ -65,6 +65,9 @@ class MainActivity : Activity(), Escucha.Oyente {
         permisoAnuncios.setOnClickListener {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
+        findViewById<Button>(R.id.boton_permiso_brillo).setOnClickListener {
+            startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.fromParts("package", packageName, null)))
+        }
         val ponerBoton = findViewById<Button>(R.id.boton_panel)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             ponerBoton.setOnClickListener {
@@ -107,6 +110,8 @@ class MainActivity : Activity(), Escucha.Oyente {
         // Los dos modos usan el mismo micrófono, así que nunca escuchan a la vez.
         boton.isEnabled = escucha.disponible && !activo
         permisoMover.visibility = if (Multimedia(this).puedeMover) View.GONE else View.VISIBLE
+        findViewById<Button>(R.id.boton_permiso_brillo).visibility =
+            if (Brillo(this).permitido) View.GONE else View.VISIBLE
         permisoAnuncios.visibility = if (ServicioAnuncios.instancia != null) View.GONE else View.VISIBLE
     }
 

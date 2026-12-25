@@ -58,9 +58,94 @@ class ComandoTest {
     )
 
     @Test
+    fun `cambia de cancion o de video`() = comprobar(
+        "siguiente" to Siguiente,
+        "siguiente canción" to Siguiente,
+        "pon la siguiente canción" to Siguiente,
+        "pasa al siguiente" to Siguiente,
+        "canción anterior" to Anterior,
+        "pon el video anterior" to Anterior,
+        "regresa a la anterior" to Anterior,
+    )
+
+    @Test
+    fun `sonido y me gusta`() = comprobar(
+        "silencia" to Sonido(false),
+        "quita el sonido" to Sonido(false),
+        "quita el silencio" to Sonido(true),
+        "activa el sonido" to Sonido(true),
+        "pon me gusta" to MeGusta,
+        "ponle like" to MeGusta,
+    )
+
+    @Test
+    fun `entiende el brillo`() = comprobar(
+        "sube el brillo" to CambiarBrillo(20),
+        "baja el brillo un 10%" to CambiarBrillo(-10),
+        "sube 15% el brillo" to CambiarBrillo(15),
+        "brillo al 50%" to PonerBrillo(50),
+        "brillo al máximo" to PonerBrillo(100),
+        "baja el brillo al mínimo" to PonerBrillo(10),
+    )
+
+    @Test
+    fun `entiende la velocidad`() = comprobar(
+        "velocidad 1.5" to PonerVelocidad(1.5f),
+        "velocidad 1,25" to PonerVelocidad(1.25f),
+        "velocidad uno punto cinco" to PonerVelocidad(1.5f),
+        "velocidad uno y medio" to PonerVelocidad(1.5f),
+        "pon la velocidad a 2" to PonerVelocidad(2f),
+        "velocidad normal" to PonerVelocidad(1f),
+        "reproduce a doble velocidad" to PonerVelocidad(2f),
+        "velocidad 9" to null,
+        "más rápido" to CambiarVelocidad(true),
+        "baja la velocidad" to CambiarVelocidad(false),
+    )
+
+    @Test
+    fun `entiende el temporizador`() = comprobar(
+        "temporizador de 30 minutos" to Temporizador(1800),
+        "pon un temporizador de una hora y media" to Temporizador(5400),
+        "temporizador de media hora" to Temporizador(1800),
+        "temporizador 20" to Temporizador(1200),
+        "temporizador" to Temporizador(1800),
+        "apaga la música en 45 minutos" to Temporizador(2700),
+        "cancela el temporizador" to CancelarTemporizador,
+    )
+
+    @Test
+    fun `abre otras apps`() {
+        comprobar(
+            "abre WhatsApp" to AbrirApp("whatsapp"),
+            "abre la aplicación de Spotify" to AbrirApp("spotify"),
+            "abre Play Store" to AbrirApp("play store"),
+            "abre YouTube" to AbrirApp("youtube"),
+            "abre la puerta y pausa" to Pausar,
+        )
+        val apps = listOf("WhatsApp Business", "WhatsApp", "Google Chrome", "YouTube", "YT Music", "Play Store")
+        fun elegida(dicho: String) = Apps.elegir(dicho, apps)?.let(apps::get)
+        assertEquals("WhatsApp", elegida("what's app"))
+        assertEquals("WhatsApp Business", elegida("whatsapp business"))
+        assertEquals("YouTube", elegida("youtube por favor"))
+        assertEquals("Google Chrome", elegida("chrome"))
+        assertEquals("Play Store", elegida("play store"))
+        assertEquals(null, elegida("puerta"))
+    }
+
+    @Test
+    fun `solo toca el me gusta del video`() {
+        listOf("Me gusta", "Me gusta este video junto con otras 12 mil personas", "like this video along with 3 others")
+            .forEach { assertTrue(it, ServicioAnuncios.esMeGusta(it)) }
+        listOf("No me gusta este video", "Me gusta este comentario junto con 5 personas", "Dislike this video", null)
+            .forEach { assertFalse("$it", ServicioAnuncios.esMeGusta(it)) }
+    }
+
+    @Test
     fun `apaga la escucha`() = comprobar(
         "apaga el asistente" to Apagar,
         "desactiva la escucha" to Apagar,
+        "apaga Aura María" to Apagar,
+        "apaga Laura María" to Apagar,
         "activa el salto automático" to SaltoAutomatico(true),
         "apaga el salto automático" to SaltoAutomatico(false),
     )
@@ -86,7 +171,12 @@ class ComandoTest {
     fun `no confunde otras frases con una orden`() = comprobar(
         "" to null,
         "hola, ¿se escucha?" to null,
-        "abre YouTube" to null,
+        "en el siguiente video les cuento" to null,
+        "como vimos en el video anterior" to null,
+        "denle like y me gusta" to null,
+        "la velocidad de la luz" to null,
+        "silencio por favor" to null,
+        "el brillo de sus ojos" to null,
         "me gusta YouTube Music" to null,
         "salta la cuerda" to null,
         "sube a casa" to null,

@@ -18,8 +18,8 @@ android {
         minSdk = 26 // Android 8.0
         targetSdk = 36
         // Subir los dos en cada versión: la app se actualiza cuando este número es mayor.
-        versionCode = 2
-        versionName = "0.2"
+        versionCode = 4
+        versionName = "0.4"
         buildConfigField("String", "REPOSITORIO", "\"$repositorio\"")
     }
 

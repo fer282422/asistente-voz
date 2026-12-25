@@ -5,9 +5,11 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaMetadata
+import android.media.Rating
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.os.Build
 import android.os.SystemClock
 import android.view.KeyEvent
 import kotlin.math.abs
@@ -34,6 +36,16 @@ class Multimedia(private val contexto: Context) {
 
     fun reanudar() = pulsar(KeyEvent.KEYCODE_MEDIA_PLAY)
 
+    fun siguiente() = pulsar(KeyEvent.KEYCODE_MEDIA_NEXT)
+
+    fun anterior() = pulsar(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+
+    fun ponerSonido(encendido: Boolean) {
+        val cambio = if (encendido) AudioManager.ADJUST_UNMUTE else AudioManager.ADJUST_MUTE
+        audio.adjustStreamVolume(CANAL, cambio, AudioManager.FLAG_SHOW_UI)
+        if (encendido && audio.getStreamVolume(CANAL) == 0) dejarEn(nivelMinimo)
+    }
+
     private fun pulsar(tecla: Int) {
         audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, tecla))
         audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, tecla))
@@ -41,6 +53,7 @@ class Multimedia(private val contexto: Context) {
 
     /** Suma o resta puntos de 0 a 100. Devuelve el volumen que queda, en porcentaje. */
     fun cambiarVolumen(puntos: Int): Int {
+        if (puntos > 0 && audio.isStreamMute(CANAL)) ponerSonido(true)
         // El celular tiene pocos niveles: una cantidad pequeña mueve al menos uno.
         val pasos = niveles(abs(puntos)).coerceAtLeast(1)
         val actual = audio.getStreamVolume(CANAL)
@@ -53,7 +66,7 @@ class Multimedia(private val contexto: Context) {
     fun ponerVolumen(porcentaje: Int): Int = dejarEn(niveles(porcentaje).coerceAtLeast(nivelMinimo))
 
     private val maximo get() = audio.getStreamMaxVolume(CANAL)
-    private val nivelMinimo get() = niveles(Comando.VOLUMEN_MINIMO).coerceAtLeast(1)
+    private val nivelMinimo get() = niveles(Comando.MINIMO).coerceAtLeast(1)
 
     private fun niveles(porcentaje: Int) = (maximo * porcentaje / 100f).roundToInt()
 
@@ -63,10 +76,8 @@ class Multimedia(private val contexto: Context) {
     }
 
     fun mover(segundos: Int): Resultado {
-        val lista = controles() ?: return Resultado.SIN_PERMISO
-        val control = lista.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
-            ?: lista.firstOrNull { it.playbackState != null }
-            ?: return Resultado.NADA_SONANDO
+        if (!puedeMover) return Resultado.SIN_PERMISO
+        val control = control() ?: return Resultado.NADA_SONANDO
         val estado = control.playbackState ?: return Resultado.NADA_SONANDO
         if (estado.actions and PlaybackState.ACTION_SEEK_TO == 0L) return Resultado.NO_SE_PUEDE
 
@@ -74,6 +85,40 @@ class Multimedia(private val contexto: Context) {
         val destino = (posicion(estado) + segundos * 1000L).coerceAtLeast(0L)
         control.transportControls.seekTo(if (duracion > 0) destino.coerceAtMost(duracion) else destino)
         return Resultado.HECHO
+    }
+
+    /** La velocidad de lo que suena, o null si no se sabe. */
+    val velocidad: Float?
+        get() = control()?.playbackState?.playbackSpeed?.takeIf { it > 0 }
+
+    /** Solo la pide: cada app decide si hace caso. Se comprueba después con [velocidad]. */
+    fun pedirVelocidad(veces: Float): Resultado {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return Resultado.NO_SE_PUEDE
+        if (!puedeMover) return Resultado.SIN_PERMISO
+        val control = control() ?: return Resultado.NADA_SONANDO
+        control.transportControls.setPlaybackSpeed(veces)
+        return Resultado.HECHO
+    }
+
+    /** Da "me gusta" si la app que suena lo permite desde fuera. */
+    fun darMeGusta(): Boolean {
+        val control = control() ?: return false
+        val acciones = control.playbackState?.actions ?: 0L
+        if (acciones and PlaybackState.ACTION_SET_RATING == 0L) return false
+        val nota = when (control.ratingType) {
+            Rating.RATING_HEART -> Rating.newHeartRating(true)
+            Rating.RATING_THUMB_UP_DOWN -> Rating.newThumbRating(true)
+            else -> return false
+        }
+        control.transportControls.setRating(nota)
+        return true
+    }
+
+    /** Lo que está sonando o, si no suena nada, lo último que sonó. */
+    private fun control(): MediaController? {
+        val lista = controles().orEmpty()
+        return lista.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+            ?: lista.firstOrNull { it.playbackState != null }
     }
 
     /** La app que reproduce solo informa su posición de vez en cuando; el resto se calcula. */

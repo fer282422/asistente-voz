@@ -76,6 +76,12 @@
             android:text="@string/permiso_anuncios" />
 
         <Button
+            android:id="@+id/boton_permiso_brillo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/permiso_brillo" />
+
+        <Button
             android:id="@+id/boton_panel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -147,18 +147,46 @@ class ServicioAnuncios : AccessibilityService() {
 
     /** Toca el centro del Short que se está viendo. Devuelve false si no hay ninguno. */
     fun tocarShort(): Boolean {
-        val zona = windows
+        val zona = short() ?: return false
+        return gesto(Path().apply { moveTo(zona.exactCenterX(), zona.exactCenterY()) }, 50L)
+    }
+
+    /** Desliza al Short siguiente o al anterior. Devuelve false si no se está viendo ninguno. */
+    fun pasarShort(siguiente: Boolean): Boolean {
+        val zona = short() ?: return false
+        val abajo = zona.top + zona.height() * 0.75f
+        val arriba = zona.top + zona.height() * 0.25f
+        val camino = Path().apply {
+            moveTo(zona.exactCenterX(), if (siguiente) abajo else arriba)
+            lineTo(zona.exactCenterX(), if (siguiente) arriba else abajo)
+        }
+        return gesto(camino, 200L)
+    }
+
+    private fun short(): Rect? = windows
+        .mapNotNull { it.root }
+        .filter { it.packageName == YOUTUBE }
+        .firstNotNullOfOrNull(::zonaDelShort)
+
+    private fun gesto(camino: Path, milisegundos: Long) = dispatchGesture(
+        GestureDescription.Builder()
+            .addStroke(GestureDescription.StrokeDescription(camino, 0L, milisegundos))
+            .build(),
+        null,
+        null,
+    )
+
+    /** Toca "Me gusta" en YouTube o YouTube Music. Si ya estaba puesto, no lo toca, para no quitarlo. */
+    @Suppress("DEPRECATION") // isChecked: lo que lo sustituye solo existe en Android 16.
+    fun darMeGusta(): Boolean {
+        val boton = windows
             .mapNotNull { it.root }
-            .filter { it.packageName == YOUTUBE }
-            .firstNotNullOfOrNull(::zonaDelShort) ?: return false
-        val toque = Path().apply { moveTo(zona.exactCenterX(), zona.exactCenterY()) }
-        return dispatchGesture(
-            GestureDescription.Builder()
-                .addStroke(GestureDescription.StrokeDescription(toque, 0L, 50L))
-                .build(),
-            null,
-            null,
-        )
+            .filter { it.packageName in APPS }
+            .flatMap { raiz -> ME_GUSTA.flatMap(raiz::findAccessibilityNodeInfosByText) }
+            .firstOrNull { it.isVisibleToUser && (esMeGusta(it.contentDescription) || esMeGusta(it.text)) }
+            ?: return false
+        val puesto = generateSequence(boton) { it.parent }.take(NIVELES).any { it.isSelected || it.isChecked }
+        return puesto || tocar(boton)
     }
 
     /**
@@ -212,6 +240,13 @@ class ServicioAnuncios : AccessibilityService() {
         private val MARCAS = listOf("Patrocinado", "Sponsored")
         private val ANUNCIO = Regex("""\b(anuncios?|ads?)\b""", RegexOption.IGNORE_CASE)
         private val BOTON = Regex("""\W*(omitir|saltar|skip)( (el |los )?(anuncios?|ads?))?\W*""", RegexOption.IGNORE_CASE)
+
+        private val ME_GUSTA = listOf("Me gusta", "Like")
+        private val BOTON_ME_GUSTA =
+            Regex("""\W*(me gusta|like)\b(?!.*(comentario|comment)).*""", RegexOption.IGNORE_CASE)
+
+        /** El de "No me gusta" y los de los comentarios no valen. */
+        internal fun esMeGusta(texto: CharSequence?) = texto != null && BOTON_ME_GUSTA.matches(texto)
 
         internal fun mencionaAnuncio(texto: CharSequence?) = texto != null && ANUNCIO.containsMatchIn(texto)
 

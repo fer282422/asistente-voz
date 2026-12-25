@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="icono_azul">#1E6BFF</color>
-    <color name="icono_morado">#8E2DE2</color>
+    <color name="icono_fondo">#025A6E</color>
 </resources>
