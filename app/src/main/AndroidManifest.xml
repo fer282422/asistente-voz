@@ -9,6 +9,8 @@
 
     <!-- Solo para buscar, descargar e instalar versiones nuevas de la app. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Desde Android 14 es obligatorio para la revisión diaria; sin él, la app se cierra al abrirla. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
