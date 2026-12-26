@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.NotificationManager
 import android.app.StatusBarManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -32,10 +33,12 @@ class MainActivity : Activity(), Escucha.Oyente {
     private lateinit var textoOido: TextView
     private lateinit var escucha: Escucha
     private lateinit var ordenes: Ordenes
+    private var recienAbierta = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        if (savedInstanceState == null) recienAbierta = desdeElIcono(intent)
 
         boton = findViewById(R.id.boton_escuchar)
         segundoPlano = findViewById(R.id.interruptor_segundo_plano)
@@ -166,6 +169,14 @@ class MainActivity : Activity(), Escucha.Oyente {
         }
     }
 
+    override fun onNewIntent(nuevo: Intent) {
+        super.onNewIntent(nuevo)
+        recienAbierta = desdeElIcono(nuevo)
+    }
+
+    /** Google abre la app igual que el ícono. Así "Ok Google, abre Aura María" enciende la escucha. */
+    private fun desdeElIcono(origen: Intent) = origen.action == Intent.ACTION_MAIN
+
     override fun onStart() {
         super.onStart()
         ServicioVoz.alCambiar = ::mostrarControles
@@ -173,6 +184,8 @@ class MainActivity : Activity(), Escucha.Oyente {
 
     override fun onResume() {
         super.onResume()
+        if (recienAbierta) Ajustes(this).escuchaEncendida = true
+        recienAbierta = false
         // Android solo deja abrir el micrófono con la app a la vista, así que se recupera aquí.
         val recuperar = Ajustes(this).escuchaEncendida && !ServicioVoz.activo
         if (recuperar && escucha.disponible && tiene(Manifest.permission.RECORD_AUDIO)) ServicioVoz.empezar(this)
@@ -198,40 +211,64 @@ class MainActivity : Activity(), Escucha.Oyente {
     }
 
     private fun buscarVersion() = enRed {
-        val version = Actualizaciones(this).buscar() ?: return@enRed
-        runOnUiThread {
-            val actualizar = findViewById<Button>(R.id.boton_actualizar)
-            actualizar.visibility = View.VISIBLE
-            actualizar.setOnClickListener { actualizar(version) }
-        }
+        val actualizaciones = Actualizaciones(this)
+        val version = actualizaciones.buscar() ?: return@enRed
+        val descargada = actualizaciones.descargada(version)
+        runOnUiThread { if (descargada) ofrecerInstalar() else ofrecerDescarga(version) }
     }
 
-    private fun actualizar(version: Int) {
-        if (!packageManager.canRequestPackageInstalls()) {
-            textoEstado.setText(R.string.falta_permiso_instalar)
-            startActivity(
-                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, estaApp)
+    private fun ofrecerDescarga(version: Int) = ofrecer(R.string.descargar) { descargar(version) }
+
+    private fun ofrecerInstalar() = ofrecer(R.string.instalar, ::instalar)
+
+    private fun ofrecer(texto: Int, alTocar: () -> Unit) {
+        val boton = findViewById<Button>(R.id.boton_actualizar)
+        boton.visibility = View.VISIBLE
+        boton.isEnabled = true
+        boton.setText(texto)
+        boton.setOnClickListener { alTocar() }
+    }
+
+    private fun descargar(version: Int) {
+        val boton = findViewById<Button>(R.id.boton_actualizar)
+        boton.isEnabled = false
+        boton.text = getString(R.string.descargando, 0)
+        val alFallar = { fallo: IOException ->
+            ofrecerDescarga(version)
+            textoEstado.setText(
+                if (fallo is Actualizaciones.VersionNoValida) R.string.version_no_valida else R.string.descarga_fallo
             )
-            return
         }
-        val actualizar = findViewById<Button>(R.id.boton_actualizar)
-        actualizar.isEnabled = false
-        textoEstado.setText(R.string.descargando)
-        enRed(alFallar = { textoEstado.setText(R.string.actualizacion_fallo) }) {
-            try {
-                Actualizaciones(this).instalar(version)
-            } finally {
-                runOnUiThread { actualizar.isEnabled = true }
+        enRed(alFallar) {
+            Actualizaciones(this).descargar(version) { avance ->
+                runOnUiThread { boton.text = getString(R.string.descargando, avance) }
+            }
+            runOnUiThread {
+                ofrecerInstalar()
+                textoEstado.setText(R.string.descarga_lista)
             }
         }
     }
 
-    private fun enRed(alFallar: () -> Unit = {}, tarea: () -> Unit) {
+    private fun instalar() {
+        if (!packageManager.canRequestPackageInstalls()) {
+            textoEstado.setText(R.string.falta_permiso_instalar)
+            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, estaApp))
+            return
+        }
+        try {
+            Actualizaciones(this).abrirInstalador()
+        } catch (_: ActivityNotFoundException) {
+            textoEstado.setText(R.string.sin_instalador)
+        }
+    }
+
+    private fun enRed(alFallar: (IOException) -> Unit = {}, tarea: () -> Unit) {
         thread {
             try {
                 tarea()
-            } catch (_: IOException) {
-                runOnUiThread(alFallar)
+            } catch (fallo: IOException) {
+                runOnUiThread { alFallar(fallo) }
             }
         }
     }

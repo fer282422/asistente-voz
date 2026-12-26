@@ -39,20 +39,15 @@
     <string name="permiso_bateria">Evitar que el celular cierre la app</string>
     <string name="acceso_multimedia">Aura María: adelantar y retroceder</string>
     <string name="descripcion_anuncios">Toca el botón Omitir de los anuncios de YouTube. Cuando lo pides por voz, pausa o pasa los Shorts, toca Me gusta y abre otras apps. También muestra un indicador cuando te está escuchando. Si está encendido «Omitir anuncios sin decir nada», está pendiente de la pantalla de YouTube y YouTube Music mientras las usas, y de ninguna otra app. No guarda ni envía nada.</string>
-    <string name="ayuda">Puedes decir:\n\nVideo y música\n• pausa, play\n• siguiente canción, canción anterior\n• adelanta 10 segundos, retrocede un minuto\n• salta el anuncio, skip, salta, omite\n• velocidad 1.5, velocidad normal, más rápido, más lento\n• pon me gusta\n\nVolumen y brillo\n• sube el volumen, sube 10%, volumen al máximo\n• silencia, activa el sonido\n• sube el brillo, brillo al 50%\n\nOtras\n• temporizador de 30 minutos, cancela el temporizador\n• abre WhatsApp, abre YouTube Music\n• activa el salto automático, desactiva el salto automático\n• apaga Aura María\n\nPara encenderlo por voz, di: «Ok Google, abre Modo escucha».</string>
+    <string name="ayuda">Puedes decir:\n\nVideo y música\n• pausa, play\n• siguiente canción, canción anterior\n• adelanta 10 segundos, retrocede un minuto\n• salta el anuncio, skip, salta, omite\n• velocidad 1.5, velocidad normal, más rápido, más lento\n• pon me gusta\n\nVolumen y brillo\n• sube el volumen, sube 10%, volumen al máximo\n• silencia, activa el sonido\n• sube el brillo, brillo al 50%\n\nOtras\n• temporizador de 30 minutos, cancela el temporizador\n• abre WhatsApp, abre YouTube Music\n• activa el salto automático, desactiva el salto automático\n• apaga Aura María\n\nLa escucha se enciende al abrir la app. Por voz, di: «Ok Google, abre Aura María».</string>
     <string name="poner_boton_panel">Botón en el panel superior</string>
     <string name="omitir_solo">Omitir anuncios sin decir nada</string>
-    <string name="modo_escucha">Modo escucha</string>
     <string name="escucha_encendida">Escucha encendida</string>
     <string name="escucha_apagada">Escucha apagada</string>
     <string name="salto_encendido">Los anuncios se omiten solos</string>
     <string name="salto_apagado">Los anuncios ya no se omiten solos</string>
-    <string name="actualizar">Hay una versión nueva: actualizar</string>
-    <string name="descargando">Descargando la versión nueva…</string>
+    <string name="descargando">Descargando… %1$d %%</string>
     <string name="falta_permiso_instalar">Permite que Aura María instale apps y vuelve a tocar el botón.</string>
-    <string name="actualizada">Aura María ya está actualizada. Enciende otra vez la escucha.</string>
-    <string name="actualizacion_fallo">No se pudo actualizar. Revisa tu conexión e inténtalo otra vez.</string>
-    <string name="actualizacion_otra_llave">Esta versión no sirve para la app que tienes instalada.</string>
     <string name="canal_versiones">Versiones nuevas</string>
     <string name="version_nueva">Hay una versión nueva</string>
     <string name="version_nueva_tocar">Toca para abrir la app y actualizarla.</string>
@@ -82,4 +77,10 @@
     <string name="oido_nada">Todavía no he oído nada.</string>
     <string name="oido_orden">Oí «%1$s»</string>
     <string name="oido_otra_cosa">Oí «%1$s», pero no es una orden</string>
+    <string name="descargar">Hay una versión nueva: descargar</string>
+    <string name="descarga_lista">Versión nueva descargada. Toca Instalar y confirma en la pantalla de Android.</string>
+    <string name="instalar">Instalar la versión nueva</string>
+    <string name="descarga_fallo">No se pudo descargar. Revisa tu conexión e inténtalo otra vez.</string>
+    <string name="version_no_valida">Lo descargado no es una versión válida de Aura María, así que no se va a instalar.</string>
+    <string name="sin_instalador">Este celular no pudo abrir el instalador de Android.</string>
 </resources>

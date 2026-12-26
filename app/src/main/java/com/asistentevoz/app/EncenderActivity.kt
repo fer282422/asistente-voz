@@ -8,8 +8,7 @@ import android.widget.Toast
 
 /**
  * Pantalla transparente que enciende la escucha y se cierra enseguida.
- * Existe porque Android solo deja abrir el micrófono desde algo visible.
- * Sale en la lista de apps como "Modo escucha" para poder decir "Ok Google, abre Modo escucha".
+ * La abre el botón del panel, porque Android solo deja abrir el micrófono desde algo visible.
  */
 class EncenderActivity : Activity() {
 

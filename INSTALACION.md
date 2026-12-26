@@ -47,11 +47,13 @@ Si Android dice "Configuración restringida" en el paso 3 o el 4, abre Ajustes >
 
 ## Encender y apagar por voz
 
-- **Encender:** di "Ok Google, abre Modo escucha". Apagada, la app no puede oírte, así que lo hace el asistente de Google. También sirve tocar el ícono **Modo escucha**.
+- **Encender:** la escucha se enciende al abrir Aura María. Por voz, di "Ok Google, abre Aura María": apagada, la app no puede oírte, así que la abre el asistente de Google.
 - **Apagar:** di "apaga Aura María" o "apaga el asistente".
 
 ## Actualizar sin cable
 
 1. En el PC, haz doble clic en **PUBLICAR.cmd**. Sube el código a GitHub y publica la versión, preguntando antes de cada paso.
 2. La primera vez, abre después **INSTALAR.cmd** con el celular conectado, para que la app sepa dónde buscar.
-3. Desde entonces la app avisa cuando hay una versión nueva. Ábrela y toca **Hay una versión nueva: actualizar**.
+3. Desde entonces la app avisa cuando hay una versión nueva. Ábrela, toca **Hay una versión nueva: descargar** y, al terminar, **Instalar la versión nueva**. Confirma en la pantalla de Android.
+
+Si el botón de la app falla, abre en el navegador del celular la página de tu repositorio en GitHub, entra en **Releases** y descarga `asistente-voz.apk`.

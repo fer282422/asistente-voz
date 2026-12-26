@@ -15,7 +15,6 @@
     <!-- Para que el celular no cierre la escucha; la persona lo confirma. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <!-- Para el temporizador, que tiene que cumplirse a su hora. -->
     <uses-permission
@@ -49,7 +48,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop">
+            android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -59,15 +58,9 @@
         <activity
             android:name=".EncenderActivity"
             android:excludeFromRecents="true"
-            android:exported="true"
-            android:label="@string/modo_escucha"
+            android:exported="false"
             android:taskAffinity=""
-            android:theme="@style/Tema.Transparente">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:theme="@style/Tema.Transparente" />
 
         <service
             android:name=".BotonPanel"
@@ -94,9 +87,12 @@
             android:name=".Temporizador"
             android:exported="false" />
 
-        <receiver
-            android:name=".ResultadoInstalacion"
-            android:exported="false" />
+        <!-- El instalador de Android lee por aquí la versión descargada. -->
+        <provider
+            android:name=".ArchivoVersion"
+            android:authorities="${applicationId}.version"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <!-- Vacío y sin conectar: solo da permiso para adelantar y retroceder. -->
         <service
