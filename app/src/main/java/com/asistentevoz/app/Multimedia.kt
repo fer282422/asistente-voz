@@ -25,9 +25,13 @@ class Multimedia(private val contexto: Context) {
 
     /** Si hay música o un video en marcha. No necesita permisos. */
     val sonando: Boolean
-        get() = audio.activePlaybackConfigurations.any {
+        get() = audio.isMusicActive || audio.activePlaybackConfigurations.any {
             it.audioAttributes.usage == AudioAttributes.USAGE_MEDIA
         }
+
+    /** Durante una llamada, también las de internet, Android puede dejar sin sonido a las demás apps. */
+    val enLlamada: Boolean
+        get() = audio.mode == AudioManager.MODE_IN_CALL || audio.mode == AudioManager.MODE_IN_COMMUNICATION
 
     val puedeMover: Boolean
         get() = controles() != null

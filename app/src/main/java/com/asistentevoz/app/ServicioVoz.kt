@@ -42,6 +42,9 @@ class ServicioVoz : Service(), Escucha.Oyente {
     private var ultimaActividad = 0L
     private var fallosSeguidos = 0
 
+    /** Por qué se apagó sola, si no la apagó la persona. */
+    private var motivo: String? = null
+
     private val alCambiarSonido = object : AudioManager.AudioPlaybackCallback() {
         override fun onPlaybackConfigChanged(configuraciones: MutableList<AudioPlaybackConfiguration>?) {
             if (dormido && multimedia.sonando) programar(0)
@@ -66,16 +69,18 @@ class ServicioVoz : Service(), Escucha.Oyente {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == DETENER) {
+            Ajustes(this).escuchaEncendida = false
             stopSelf()
             return START_NOT_STICKY
         }
-        val aviso = notificacion(R.string.segundo_plano_escuchando)
+        val aviso = notificacion(getString(R.string.segundo_plano_escuchando))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             startForeground(ID, aviso, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
         } else {
             startForeground(ID, aviso)
         }
         cambiarActivo(true)
+        contar(getString(R.string.segundo_plano_escuchando))
         ultimaActividad = SystemClock.elapsedRealtime()
         if (!escucha.activa) programar(0)
         // Android no deja volver a abrir el micrófono sin que la persona abra la app.
@@ -86,6 +91,8 @@ class ServicioVoz : Service(), Escucha.Oyente {
         reloj.removeCallbacksAndMessages(null)
         audio.unregisterAudioPlaybackCallback(alCambiarSonido)
         escucha.cerrar()
+        oido = null
+        estado = motivo
         cambiarActivo(false)
         super.onDestroy()
     }
@@ -102,12 +109,22 @@ class ServicioVoz : Service(), Escucha.Oyente {
         if (dormir != dormido) {
             dormido = dormir
             ServicioAnuncios.instancia?.mostrarIndicador()
-            getSystemService(NotificationManager::class.java).notify(
-                ID,
-                notificacion(if (dormir) R.string.segundo_plano_dormido else R.string.segundo_plano_escuchando),
-            )
         }
-        if (!dormir) escucha.empezar()
+        if (dormir) return contar(getString(R.string.segundo_plano_dormido))
+        if (multimedia.enLlamada) {
+            contar(getString(R.string.error_llamada))
+        } else if (fallosSeguidos == 0) {
+            contar(getString(R.string.segundo_plano_escuchando))
+        }
+        escucha.empezar()
+    }
+
+    /** Deja a la vista, en la app y en el aviso fijo, si escucha o por qué no. */
+    private fun contar(nuevo: String) {
+        if (nuevo == estado) return
+        estado = nuevo
+        getSystemService(NotificationManager::class.java).notify(ID, notificacion(nuevo))
+        alCambiar?.invoke()
     }
 
     override fun alCambiarEstado(escuchando: Boolean, mensaje: Int) {
@@ -121,11 +138,13 @@ class ServicioVoz : Service(), Escucha.Oyente {
             SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED,
             SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> {
                 Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show()
+                motivo = getString(mensaje)
                 stopSelf()
             }
             else -> {
                 // Espera cada vez más, para no gastar batería si el reconocedor está fallando.
                 fallosSeguidos = (fallosSeguidos + 1).coerceAtMost(MAX_FALLOS)
+                if (!multimedia.enLlamada) contar(getString(R.string.error_reintento, escucha.ultimoError))
                 programar(PAUSA_MS shl fallosSeguidos)
             }
         }
@@ -134,6 +153,9 @@ class ServicioVoz : Service(), Escucha.Oyente {
     /** Actúa sin esperar al final de la frase, que con un video hablando puede no llegar. */
     override fun alOir(texto: String) {
         val comando = Comando.en(texto)
+        fallosSeguidos = 0
+        oido = getString(if (comando != null) R.string.oido_orden else R.string.oido_otra_cosa, texto.takeLast(LETRAS))
+        alCambiar?.invoke()
         if (comando == pendiente && comando !is Comando.Mover) return
         pendiente = comando
         reloj.removeCallbacks(ejecutarPendiente)
@@ -151,14 +173,19 @@ class ServicioVoz : Service(), Escucha.Oyente {
         olvidar()
         ultimaActividad = SystemClock.elapsedRealtime()
         ordenes.ejecutar(comando)
-        if (escucha.activa) escucha.cancelar()
+        if (escucha.activa) {
+            escucha.cancelar()
+            // Recién cancelado, el reconocedor puede seguir ocupado.
+            programar(TRAS_ORDEN_MS)
+        }
     }
 
     private fun cambiarActivo(nuevo: Boolean) {
         activo = nuevo
         dormido = false
+        if (nuevo) estado = null
         ServicioAnuncios.instancia?.mostrarIndicador()
-        alCambiarActivo?.invoke()
+        alCambiar?.invoke()
         TileService.requestListeningState(this, ComponentName(this, BotonPanel::class.java))
     }
 
@@ -167,7 +194,7 @@ class ServicioVoz : Service(), Escucha.Oyente {
         reloj.removeCallbacks(ejecutarPendiente)
     }
 
-    private fun notificacion(estado: Int): Notification {
+    private fun notificacion(texto: String): Notification {
         val abrir = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
@@ -177,7 +204,7 @@ class ServicioVoz : Service(), Escucha.Oyente {
         return Notification.Builder(this, CANAL)
             .setSmallIcon(R.drawable.ic_notificacion)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText(getString(estado))
+            .setContentText(texto)
             .setContentIntent(abrir)
             .setOngoing(true)
             .addAction(
@@ -196,8 +223,16 @@ class ServicioVoz : Service(), Escucha.Oyente {
         var dormido = false
             private set
 
+        /** Si está escuchando o por qué no. Si se apagó sola, el motivo. */
+        var estado: String? = null
+            private set
+
+        /** Lo último que oyó. Solo está en la memoria mientras escucha; no se guarda. */
+        var oido: String? = null
+            private set
+
         /** Avisa a la pantalla de la app, si está abierta. */
-        var alCambiarActivo: (() -> Unit)? = null
+        var alCambiar: (() -> Unit)? = null
 
         private const val CANAL = "escucha"
         private const val ID = 1
@@ -205,14 +240,17 @@ class ServicioVoz : Service(), Escucha.Oyente {
         private const val ESPERA_MS = 2 * 60 * 1000L
         // Entre una escucha y la siguiente no se oye nada, así que el corte es mínimo.
         private const val PAUSA_MS = 100L
-        private const val MAX_FALLOS = 8
-
+        private const val MAX_FALLOS = 6
+        private const val TRAS_ORDEN_MS = 400L
+        private const val LETRAS = 60
 
         fun empezar(contexto: Context) {
+            Ajustes(contexto).escuchaEncendida = true
             contexto.startForegroundService(Intent(contexto, ServicioVoz::class.java))
         }
 
         fun parar(contexto: Context) {
+            Ajustes(contexto).escuchaEncendida = false
             contexto.stopService(Intent(contexto, ServicioVoz::class.java))
         }
     }

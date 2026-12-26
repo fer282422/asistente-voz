@@ -31,16 +31,19 @@ Pasa este archivo al celular, ábrelo allí y acepta instalar apps de origen des
 
 ## Permisos dentro de la app
 
-Abre **Aura María** y toca cada botón una vez:
+Abre **Aura María**. Cada permiso es un interruptor que muestra si está puesto. Al tocarlo se abre la pantalla de Android para confirmarlo, y al volver se ve cómo quedó.
 
-1. **Escuchar mientras uso otras apps:** enciende la escucha. Acepta el micrófono y las notificaciones.
-2. **Permitir adelantar y retroceder:** activa "Aura María" en la lista. Android lo llama "acceso a notificaciones", pero la app no lee ninguna.
-3. **Permitir omitir anuncios:** entra en "Apps descargadas" (o "Servicios instalados") y activa "Aura María". Con esto los anuncios se omiten solos; se apaga con el interruptor **Omitir anuncios sin decir nada**.
-4. **Permitir cambiar el brillo:** activa "Permitir modificar los ajustes del sistema". Solo hace falta para las órdenes de brillo.
-5. **Poner el botón en el panel superior:** acepta el aviso para encender y apagar la escucha desde arriba.
-6. **Evitar que el celular cierre la app:** en Xiaomi, activa **Inicio automático** y elige **Sin restricciones** en el ahorro de batería.
+1. **Escuchar mientras uso otras apps:** enciende la escucha y pide el micrófono. Debajo se lee lo último que oyó o por qué no está escuchando.
+2. **Usar el micrófono:** hace falta para todo.
+3. **Adelantar y retroceder:** activa "Aura María" en la lista. Android lo llama "acceso a notificaciones", pero la app no lee ninguna.
+4. **Omitir anuncios, Shorts y ver el indicador:** entra en "Apps descargadas" (o "Servicios instalados") y activa "Aura María". Con esto los anuncios se omiten solos; se apaga con el interruptor **Omitir anuncios sin decir nada**.
+5. **Cambiar el brillo:** solo hace falta para las órdenes de brillo.
+6. **Evitar que el celular cierre la app:** acepta el aviso. En Xiaomi, activa además **Inicio automático** en Ajustes > Apps > Aura María.
+7. **Mostrar avisos:** para ver el aviso fijo con el botón Detener.
+8. **Instalar las versiones nuevas de Aura María:** para actualizar sin cable.
+9. **Botón en el panel superior:** para encender y apagar la escucha desde arriba.
 
-Si Android dice "Configuración restringida" en el paso 2 o el 3, abre Ajustes > Apps > Aura María, toca los tres puntos de arriba y elige **Permitir configuración restringida**.
+Si Android dice "Configuración restringida" en el paso 3 o el 4, abre Ajustes > Apps > Aura María, toca los tres puntos de arriba y elige **Permitir configuración restringida**.
 
 ## Encender y apagar por voz
 

@@ -55,6 +55,12 @@
             android:minHeight="48dp"
             android:text="@string/segundo_plano" />
 
+        <TextView
+            android:id="@+id/texto_segundo_plano"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@android:style/TextAppearance.Material.Body1" />
+
         <Switch
             android:id="@+id/interruptor_omitir_solo"
             android:layout_width="match_parent"
@@ -62,36 +68,68 @@
             android:minHeight="48dp"
             android:text="@string/omitir_solo" />
 
-        <Button
-            android:id="@+id/boton_permiso_mover"
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="24dp"
+            android:text="@string/permisos"
+            android:textAppearance="@android:style/TextAppearance.Material.Subhead" />
+
+        <Switch
+            android:id="@+id/permiso_microfono"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/permiso_microfono" />
+
+        <Switch
+            android:id="@+id/permiso_mover"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:text="@string/permiso_mover" />
 
-        <Button
-            android:id="@+id/boton_permiso_anuncios"
+        <Switch
+            android:id="@+id/permiso_anuncios"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:text="@string/permiso_anuncios" />
 
-        <Button
-            android:id="@+id/boton_permiso_brillo"
+        <Switch
+            android:id="@+id/permiso_brillo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:text="@string/permiso_brillo" />
 
-        <Button
+        <Switch
+            android:id="@+id/permiso_bateria"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/permiso_bateria" />
+
+        <Switch
+            android:id="@+id/permiso_notificaciones"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/permiso_notificaciones" />
+
+        <Switch
+            android:id="@+id/permiso_instalar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/permiso_instalar" />
+
+        <Switch
             android:id="@+id/boton_panel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:text="@string/poner_boton_panel" />
-
-        <Button
-            android:id="@+id/boton_bateria"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/permiso_bateria" />
 
         <TextView
             android:layout_width="match_parent"

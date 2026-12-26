@@ -11,7 +11,7 @@
     <string name="error_no_entendi">No entendí. Inténtalo otra vez.</string>
     <string name="error_permiso">Falta el permiso del micrófono. Actívalo en Ajustes.</string>
     <string name="error_idioma">Falta el español en el reconocimiento de voz del celular. Descárgalo e inténtalo otra vez.</string>
-    <string name="error_general">El reconocimiento de voz falló. Inténtalo otra vez.</string>
+    <string name="error_general">El reconocimiento de voz falló (código %1$d). Inténtalo otra vez.</string>
     <string name="abriendo">Abriendo…</string>
     <string name="falta_youtube_music">YouTube Music no está instalada en este celular.</string>
     <string name="sin_orden">Te oí, pero no es una orden que conozca.</string>
@@ -34,13 +34,13 @@
     <string name="segundo_plano_dormido">En espera hasta que suene algo, para ahorrar batería</string>
     <string name="canal">Escucha en segundo plano</string>
     <string name="detener">Detener</string>
-    <string name="permiso_mover">Permitir adelantar y retroceder</string>
-    <string name="permiso_anuncios">Permitir omitir anuncios y ver el indicador</string>
+    <string name="permiso_mover">Adelantar y retroceder</string>
+    <string name="permiso_anuncios">Omitir anuncios, Shorts y ver el indicador</string>
     <string name="permiso_bateria">Evitar que el celular cierre la app</string>
     <string name="acceso_multimedia">Aura María: adelantar y retroceder</string>
     <string name="descripcion_anuncios">Toca el botón Omitir de los anuncios de YouTube. Cuando lo pides por voz, pausa o pasa los Shorts, toca Me gusta y abre otras apps. También muestra un indicador cuando te está escuchando. Si está encendido «Omitir anuncios sin decir nada», está pendiente de la pantalla de YouTube y YouTube Music mientras las usas, y de ninguna otra app. No guarda ni envía nada.</string>
     <string name="ayuda">Puedes decir:\n\nVideo y música\n• pausa, play\n• siguiente canción, canción anterior\n• adelanta 10 segundos, retrocede un minuto\n• salta el anuncio, skip, salta, omite\n• velocidad 1.5, velocidad normal, más rápido, más lento\n• pon me gusta\n\nVolumen y brillo\n• sube el volumen, sube 10%, volumen al máximo\n• silencia, activa el sonido\n• sube el brillo, brillo al 50%\n\nOtras\n• temporizador de 30 minutos, cancela el temporizador\n• abre WhatsApp, abre YouTube Music\n• activa el salto automático, desactiva el salto automático\n• apaga Aura María\n\nPara encenderlo por voz, di: «Ok Google, abre Modo escucha».</string>
-    <string name="poner_boton_panel">Poner el botón en el panel superior</string>
+    <string name="poner_boton_panel">Botón en el panel superior</string>
     <string name="omitir_solo">Omitir anuncios sin decir nada</string>
     <string name="modo_escucha">Modo escucha</string>
     <string name="escucha_encendida">Escucha encendida</string>
@@ -62,7 +62,7 @@
     <string name="sonido_apagado">Silencio. Di «activa el sonido» para volver.</string>
     <string name="sonido_encendido">Sonido activado</string>
     <string name="hecho_brillo">Brillo: %1$d %%</string>
-    <string name="permiso_brillo">Permitir cambiar el brillo</string>
+    <string name="permiso_brillo">Cambiar el brillo</string>
     <string name="falta_permiso_brillo">Falta el permiso para cambiar el brillo. Abre la app para darlo.</string>
     <string name="hecho_velocidad">Velocidad: %1$s</string>
     <string name="no_se_puede_velocidad">Esta app no deja cambiar la velocidad desde fuera.</string>
@@ -71,4 +71,15 @@
     <string name="temporizador_puesto">Lo pausaré en %1$s</string>
     <string name="temporizador_cancelado">Temporizador cancelado</string>
     <string name="sin_temporizador">No había ningún temporizador.</string>
+    <string name="permisos">Permisos. Al tocar uno, Android te pide que lo confirmes.</string>
+    <string name="permiso_microfono">Usar el micrófono</string>
+    <string name="permiso_notificaciones">Mostrar avisos</string>
+    <string name="permiso_instalar">Instalar las versiones nuevas de Aura María</string>
+    <string name="quitar_boton_panel">Para quitar el botón, baja el panel superior, toca el lápiz y arrástralo fuera.</string>
+    <string name="segundo_plano_apagado">Apagado: no te escucho mientras usas otras apps.</string>
+    <string name="error_llamada">Hay una llamada abierta y puede quedarse con el micrófono. Cuelga para que te oiga.</string>
+    <string name="error_reintento">El reconocimiento de voz falló (código %1$d). Lo estoy intentando otra vez.</string>
+    <string name="oido_nada">Todavía no he oído nada.</string>
+    <string name="oido_orden">Oí «%1$s»</string>
+    <string name="oido_otra_cosa">Oí «%1$s», pero no es una orden</string>
 </resources>

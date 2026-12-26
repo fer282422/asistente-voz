@@ -10,7 +10,16 @@ import android.service.quicksettings.TileService
 /** Botón del panel superior del celular que enciende y apaga la escucha. */
 class BotonPanel : TileService() {
 
+    override fun onTileAdded() {
+        Ajustes(this).botonEnPanel = true
+    }
+
+    override fun onTileRemoved() {
+        Ajustes(this).botonEnPanel = false
+    }
+
     override fun onStartListening() {
+        Ajustes(this).botonEnPanel = true
         val boton = qsTile ?: return
         boton.state = if (ServicioVoz.activo) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         boton.updateTile()

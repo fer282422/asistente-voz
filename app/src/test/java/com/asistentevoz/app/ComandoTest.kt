@@ -205,8 +205,19 @@ class ComandoTest {
     }
 
     @Test
-    fun `los ejemplos para el reconocedor son ordenes validas`() =
-        Comando.EJEMPLOS.forEach { assertTrue(it, Comando.en(it) != null) }
+    fun `las frases de ejemplo son ordenes validas`() {
+        val ejemplos = listOf(
+            "pausa", "play", "sube el volumen", "baja el volumen", "adelanta", "retrocede",
+            "adelanta 10 segundos", "retrocede 10 segundos", "salta el anuncio", "abre YouTube Music",
+            "sube 10 por ciento", "baja 10 por ciento", "volumen al máximo", "volumen al mínimo",
+            "skip", "salta", "omite", "apaga el asistente", "apaga Aura María", "activa el salto automático",
+            "desactiva el salto automático", "siguiente canción", "canción anterior", "siguiente video",
+            "silencia", "activa el sonido", "sube el brillo", "baja el brillo", "velocidad normal", "velocidad 1.5",
+            "más rápido", "más lento", "temporizador de 30 minutos", "cancela el temporizador", "pon me gusta",
+            "abre WhatsApp", "abre Spotify",
+        )
+        ejemplos.forEach { assertTrue(it, Comando.en(it) != null) }
+    }
 
     @Test
     fun `solo mira el final de lo oido`() = comprobar(
